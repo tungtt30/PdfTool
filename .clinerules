@@ -1,0 +1,32 @@
+# PdfTool - Cline Project Rules
+
+## Project Purpose
+PDF translation assistant: 2-pane view (original left, Vietnamese translation right) that
+preserves original layout (images/charts/special glyphs), keeps domain keywords untranslated,
+and syncs hover highlight between original and translated spans.
+
+## Hard Rules
+1. **NO GLOBAL INSTALLS.** All packages must be installed locally via `npm install` in the
+   project root. Never use `npm install -g` / `yarn global`. Use `npx` for one-off CLI tools.
+2. **Dependency Inversion (DI).** Translation logic MUST depend on the `TranslationProvider`
+   interface, never a concrete API. Swap providers via `providerFactory` + env var. UI must not
+   import a concrete provider directly.
+3. **Preserve original layout.** Never rebuild the PDF from scratch. Use pdf.js to render the
+   original page as a canvas (images/charts stay intact), and overlay translated text only.
+4. **Deployable on Vercel.** Keep the app buildable as a static site (Vite). Avoid server-only
+   APIs unless placed in `/api` as Vercel serverless functions. No global CLI dependency.
+5. **Keep keywords untranslated.** Use `glossary.js`; after translation, force-replace matched
+   terms back to original form (word-boundary regex). Provide UI to edit glossary.
+
+## Stack
+- Vite + React (JS, not TS unless asked)
+- pdfjs-dist for render + text/coords extraction
+- MyMemory as default translation provider (free, CORS-friendly, no key)
+- Tailwind CSS for styling
+- Vercel for hosting
+
+## Conventions
+- Place interfaces in `src/core/**`, implementations in `src/core/<domain>/`.
+- Each provider exports a class implementing `TranslationProvider`.
+- Cache translations by hash in localStorage to respect MyMemory rate limits.
+- Components are presentational; logic lives in `src/core` and hooks.
