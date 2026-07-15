@@ -8,6 +8,12 @@ import { loadPdf, extractPageText } from './core/pdf/pdfExtractor.js';
 
 const SCALE = 1.5;
 
+// DEV-only debug console. `import.meta.env.DEV` is false in production builds,
+// so both this import binding and the <DebugPanel/> render below are stripped.
+const DebugPanel = import.meta.env.DEV
+  ? (await import('./debug/DebugPanel.jsx')).default
+  : null;
+
 export default function App() {
   const provider = useMemo(() => createProvider(), []);
   const glossary = useMemo(() => loadGlossary(), []);
@@ -107,6 +113,7 @@ export default function App() {
           )}
         </div>
       </div>
+      {DebugPanel && <DebugPanel />}
     </div>
   );
 }

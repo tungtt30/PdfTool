@@ -1,6 +1,7 @@
 import { TranslationProvider } from './TranslationProvider.js';
 import { MyMemoryProvider } from './MyMemoryProvider.js';
 import { DeepLProvider } from './DeepLProvider.js';
+import { debugEvent } from '../../debug/debugBus.js';
 
 /**
  * providerFactory — Dependency Inversion container.
@@ -15,13 +16,24 @@ export function createProvider(config = {}) {
   const from = config.from || import.meta.env.VITE_TRANSLATE_FROM || 'en';
   const to = config.to || import.meta.env.VITE_TRANSLATE_TO || 'vi';
 
+  let provider;
   switch (name) {
     case 'deepl':
-      return new DeepLProvider({ from, to });
+      provider = new DeepLProvider({ from, to });
+      break;
     case 'mymemory':
     default:
-      return new MyMemoryProvider({ from, to });
+      provider = new MyMemoryProvider({ from, to });
   }
+
+  debugEvent({
+    scope: 'factory',
+    level: 'info',
+    msg: `created provider "${name}" (${from} -> ${to})`,
+    data: { name, from, to },
+  });
+
+  return provider;
 }
 
 export { TranslationProvider };
